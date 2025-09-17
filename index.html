@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lucke 13 Landscape - Design & Maintenance</title>
+    
+    <!-- Google Fonts: Montserrat & Open Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <style>
+        /* CSS Reset & Root Variables */
+        :root {
+            --dark-green-bg: #1A2421; /* Derived from #344E41 */
+            --primary-green: #344E41;
+            --muted-green: #A3B18A;
+            --earthy-brown: #8B4513;
+            --light-text: #F0F2EF;
+            --neon-accent: #6AFFA0;
+            --glow-color: rgba(106, 255, 160, 0.75);
+            --font-heading: 'Montserrat', sans-serif;
+            --font-body: 'Open Sans', sans-serif;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--dark-green-bg);
+            color: var(--light-text);
+            font-family: var(--font-body);
+            line-height: 1.6;
+            overflow-x: hidden;
+            cursor: none; /* Hide default cursor */
+        }
+        
+        /* Custom Cursor Styles */
+        .cursor-dot, .cursor-outline {
+            pointer-events: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-accent);
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(106, 255, 160, 0.3);
+            transition: width 0.2s ease-in-out, height 0.2s ease-in-out, background-color 0.2s ease-in-out;
+        }
+        
+        body.cursor-ready .cursor-dot,
+        body.cursor-ready .cursor-outline {
+            opacity: 1;
+        }
+
+        .cursor-outline.hover {
+            width: 60px;
+            height: 60px;
+            background-color: rgba(106, 255, 160, 0.5);
+        }
+
+        /* General Styles */
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            line-height: 1.2;
+            color: var(--light-text);
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.1);
+        }
+
+        h1 { font-size: clamp(2.5rem, 6vw, 4.5rem); }
+        h2 { font-size: clamp(2rem, 5vw, 3rem); text-align: center; margin-bottom: 2rem; }
+        h3 { font-size: clamp(1.2rem, 3vw, 1.5rem); }
+
+        p {
+            margin-bottom: 1rem;
+            color: var(--muted-green);
+        }
+
+        a {
+            color: var(--neon-accent);
+            text-decoration: none;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            border-radius: 50px;
+            font-family: var(--font-heading);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            border: none;
+            cursor: none;
+        }
+
+        .btn-primary {
+            background-color: var(--earthy-brown);
+            color: var(--light-text);
+            box-shadow: 0 0 15px rgba(139, 69, 19, 0.4);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 25px rgba(139, 69, 19, 0.7);
+        }
+        
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--neon-accent);
+            border: 2px solid var(--neon-accent);
+            box-shadow: 0 0 15px var(--glow-color);
+        }
+        
+        .btn-secondary:hover {
+            background-color: var(--glow-color);
+            color: var(--dark-green-bg);
+            box-shadow: 0 0 25px var(--glow-color);
+            transform: translateY(-3px);
+        }
+        
+        /* Scroll-Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        
+        .reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1rem 0;
+            z-index: 1000;
+            background-color: rgba(26, 36, 33, 0.8);
+            backdrop-filter: blur(10px);
+            transition: top 0.3s ease-in-out;
+        }
+        
+        .header.hidden {
+            top: -100px;
+        }
+
+        .header .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--light-text);
+        }
+        
+        .logo span {
+            color: var(--neon-accent);
+            text-shadow: 0 0 8px var(--glow-color);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--light-text);
+            font-weight: 600;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--neon-accent);
+            box-shadow: 0 0 8px var(--glow-color);
+            transition: width 0.3s ease;
+        }
+        
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .hamburger .line {
+            width: 25px;
+            height: 3px;
+            background-color: var(--light-text);
+            border-radius: 5px;
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Hero Section */
+        #home {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('https://images.unsplash.com/photo-1542601906-8e50b1b36952?q=80&w=2070&auto=format&fit=crop') no-repeat center center/cover;
+            opacity: 0.3;
+            transform: scale(1.1);
+        }
+        
+        .hero-content {
+            z-index: 2;
+        }
+        
+        .hero-content h1 {
+            margin-bottom: 1rem;
+        }
+        
+        .hero-content .animated-tagline {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            color: var(--muted-green);
+            font-weight: 600;
+            margin-bottom: 2rem;
+            height: 3rem; /* Fixed height to prevent layout shift */
+        }
+        
+        .animated-tagline span {
+            color: var(--neon-accent);
+            text-shadow: 0 0 10px var(--glow-color);
+        }
+
+        /* Section Styles */
+        section {
+            padding: 6rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .section-decorator {
+            position: absolute;
+            font-size: 15rem;
+            font-weight: 800;
+            color: rgba(106, 255, 160, 0.05);
+            z-index: -1;
+            user-select: none;
+        }
+
+        /* About Section */
+        #about .section-decorator {
+            top: 0;
+            left: -50px;
+        }
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .about-image {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transform: perspective(1000px) rotateY(-10deg);
+            transition: transform 0.5s ease;
+        }
+        .about-image:hover {
+            transform: perspective(1000px) rotateY(0);
+        }
+
+        /* Services Section */
+        #services {
+            background-color: #161e1b;
+        }
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+        
+        .service-card {
+            background: var(--dark-green-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(106, 255, 160, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 0 25px rgba(106, 255, 160, 0.3);
+        }
+        
+        .service-card i {
+            font-size: 3rem;
+            color: var(--neon-accent);
+            margin-bottom: 1.5rem;
+            text-shadow: 0 0 15px var(--glow-color);
+        }
+        
+        .service-card h3 {
+            margin-bottom: 1rem;
+        }
+        
+        /* Projects Section */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .project-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+        
+        .project-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+        
+        .project-card:hover img {
+            transform: scale(1.1);
+        }
+        
+        .project-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(to top, rgba(26, 36, 33, 0.9), transparent);
+            padding: 3rem 1.5rem 1.5rem;
+            transform: translateY(100%);
+            transition: transform 0.5s ease;
+        }
+
+        .project-card:hover .project-overlay {
+            transform: translateY(0);
+        }
+
+        .project-overlay h3 {
+            color: var(--light-text);
+        }
+        
+        .project-overlay p {
+            color: var(--muted-green);
+            margin-bottom: 0;
+        }
+
+        /* Estimate Calculator Section */
+        #calculator {
+            background-color: #161e1b;
+        }
+        .calculator-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--dark-green-bg);
+            padding: 3rem;
+            border-radius: 15px;
+            border: 1px solid rgba(106, 255, 160, 0.2);
+            box-shadow: 0 0 40px rgba(0,0,0,0.5);
+        }
+        .calculator-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--muted-green);
+        }
+        .form-group input, .form-group select {
+            background: #161e1b;
+            border: 1px solid var(--primary-green);
+            color: var(--light-text);
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--neon-accent);
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        
+        .calculator-result {
+            margin-top: 2rem;
+            text-align: center;
+            background: #161e1b;
+            padding: 1.5rem;
+            border-radius: 8px;
+            display: none; /* Hidden by default */
+        }
+        
+        .calculator-result h3 {
+            color: var(--neon-accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .calculator-result p {
+            margin: 0;
+        }
+
+        /* Contact Section */
+        .contact-form {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        .contact-form .form-group {
+            margin-bottom: 1.5rem;
+        }
+        .contact-form textarea {
+            background: #161e1b;
+            border: 1px solid var(--primary-green);
+            color: var(--light-text);
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            min-height: 150px;
+            resize: vertical;
+        }
+        .contact-form textarea:focus {
+             outline: none;
+            border-color: var(--neon-accent);
+            box-shadow: 0 0 10px var(--glow-color);
+        }
+        
+        .contact-form button {
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.1rem;
+        }
+
+        /* Footer */
+        .footer {
+            background: #161e1b;
+            padding: 4rem 0 2rem;
+            text-align: center;
+        }
+        .footer-logo {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--light-text);
+            margin-bottom: 1rem;
+        }
+        .footer-logo span {
+            color: var(--neon-accent);
+            text-shadow: 0 0 8px var(--glow-color);
+        }
+        
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1.5rem 0;
+        }
+        .social-links a {
+            font-size: 1.8rem;
+            color: var(--muted-green);
+            transition: color 0.3s ease, transform 0.3s ease;
+        }
+        .social-links a:hover {
+            color: var(--neon-accent);
+            transform: translateY(-5px);
+        }
+        .copyright {
+            color: var(--primary-green);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Styles */
+        @media (max-width: 768px) {
+            .nav-links {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 70%;
+                height: 100vh;
+                background-color: var(--dark-green-bg);
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 3rem;
+                transition: right 0.5s ease-in-out;
+                box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            }
+            
+            .nav-links.active {
+                right: 0;
+            }
+
+            .hamburger {
+                display: flex;
+            }
+            
+            .hamburger.active .line:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+            .hamburger.active .line:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger.active .line:nth-child(3) {
+                transform: rotate(-45deg) translate(7px, -6px);
+            }
+            
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+            .about-text {
+                order: 2;
+            }
+            .about-image {
+                order: 1;
+                transform: perspective(0) rotateY(0);
+            }
+            
+            .calculator-form {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Custom Cursor Elements -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <a href="#home" class="logo">Lucke <span>13</span> Landscape</a>
+            <nav>
+                <ul class="nav-links">
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#about">About</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#projects">Projects</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+            <div class="hamburger">
+                <div class="line"></div>
+                <div class="line"></div>
+                <div class="line"></div>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Hero Section -->
+        <section id="home">
+            <div class="hero-bg"></div>
+            <div class="hero-content container reveal">
+                <h1>Crafting Sacramento's Finest Landscapes</h1>
+                <p class="animated-tagline">Where <span></span></p>
+                <a href="#projects" class="btn btn-primary">View Our Work</a>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about">
+            <span class="section-decorator" aria-hidden="true">STORY</span>
+            <div class="container about-content">
+                <div class="about-text reveal">
+                    <h2>Rooted in Passion, Grown with Expertise</h2>
+                    <p>For over a decade, Lucke 13 Landscape has been transforming outdoor spaces across the greater Sacramento area. Our journey began with a simple mission: to blend artistic design with horticultural science, creating landscapes that are not only beautiful but sustainable and uniquely personal.</p>
+                    <p>We are a team of dedicated designers, certified arborists, and skilled craftsmen who believe that a great landscape starts with a great relationship. We listen to your vision and work collaboratively to bring it to life, ensuring every detail reflects your lifestyle and enhances your property's natural charm.</p>
+                    <a href="#contact" class="btn btn-secondary">Start Your Project</a>
+                </div>
+                <div class="reveal">
+                    <img src="https://images.unsplash.com/photo-1617099238561-7140f7a55a55?q=80&w=1964&auto=format&fit=crop" alt="A beautifully landscaped garden path" class="about-image">
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services">
+            <div class="container">
+                <h2 class="reveal">Our Comprehensive Services</h2>
+                <div class="services-grid">
+                    <div class="service-card reveal" style="transition-delay: 0s;">
+                        <i class="ph ph-flower-lotus"></i>
+                        <h3>Landscape Design</h3>
+                        <p>Customized, creative designs that harmonize with your home's architecture and the local environment.</p>
+                    </div>
+                    <div class="service-card reveal" style="transition-delay: 0.2s;">
+                        <i class="ph ph-tree-evergreen"></i>
+                        <h3>Installation</h3>
+                        <p>Expert installation of plants, hardscapes, irrigation, and lighting with meticulous attention to detail.</p>
+                    </div>
+                    <div class="service-card reveal" style="transition-delay: 0.4s;">
+                        <i class="ph ph-scissors"></i>
+                        <h3>Maintenance</h3>
+                        <p>Comprehensive care programs to keep your landscape healthy, vibrant, and beautiful year-round.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects">
+            <div class="container">
+                <h2 class="reveal">Featured Projects</h2>
+                <div class="projects-grid">
+                    <div class="project-card reveal" style="transition-delay: 0s;">
+                        <img src="https://images.unsplash.com/photo-1549488344-cbb6c34cf08b?q=80&w=1974&auto=format&fit=crop" alt="Modern backyard with a pool and lounge area">
+                        <div class="project-overlay">
+                            <h3>Modern Oasis</h3>
+                            <p>Granite Bay, CA</p>
+                        </div>
+                    </div>
+                    <div class="project-card reveal" style="transition-delay: 0.2s;">
+                        <img src="https://images.unsplash.com/photo-1613553422383-21952402ff15?q=80&w=1974&auto=format&fit=crop" alt="Lush garden with stone pathway">
+                        <div class="project-overlay">
+                            <h3>Woodland Retreat</h3>
+                            <p>El Dorado Hills, CA</p>
+                        </div>
+                    </div>
+                    <div class="project-card reveal" style="transition-delay: 0.4s;">
+                        <img src="https://images.unsplash.com/photo-1574795439443-7f6a6a2e8a11?q=80&w=1974&auto=format&fit=crop" alt="Commercial property with clean landscaping">
+                        <div class="project-overlay">
+                            <h3>Corporate Campus</h3>
+                            <p>Sacramento, CA</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Estimate Calculator Section -->
+        <section id="calculator">
+            <div class="container">
+                <h2 class="reveal">Instant Project Estimate</h2>
+                <div class="calculator-wrapper reveal">
+                     <p style="text-align: center; max-width: 600px; margin: 0 auto 2rem;">Get a preliminary estimate for your project. This tool provides a rough calculation to help you budget. For a detailed quote, please contact us directly.</p>
+                    <form id="estimate-form" class="calculator-form">
+                        <div class="form-group">
+                            <label for="service-type">Service Type</label>
+                            <select id="service-type" name="service-type">
+                                <option value="15">Full Design & Installation</option>
+                                <option value="8">Hardscaping Only</option>
+                                <option value="5">Planting & Softscaping</option>
+                                <option value="0.1">Monthly Maintenance</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="area-sqft">Area (Square Feet)</label>
+                            <input type="number" id="area-sqft" name="area-sqft" placeholder="e.g., 1500" required>
+                        </div>
+                    </form>
+                    <div class="calculator-result" id="calculator-result">
+                        <h3>Estimated Cost</h3>
+                        <p id="estimate-output">$0 - $0</p>
+                         <p style="font-size: 0.8rem; color: var(--primary-green); margin-top: 1rem;">*This is a non-binding estimate for planning purposes only.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact">
+            <div class="container">
+                <h2 class="reveal">Let's Create Together</h2>
+                <form class="contact-form reveal" action="#" method="POST">
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Your Name" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" name="email" placeholder="Your Email" required>
+                    </div>
+                    <div class="form-group">
+                        <textarea name="message" placeholder="Tell us about your project..." required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Send Message</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-logo">Lucke <span>13</span> Landscape</div>
+            <p>Bringing Sacramento's landscapes to life.</p>
+            <div class="social-links">
+                <a href="#"><i class="ph ph-instagram-logo"></i></a>
+                <a href="#"><i class="ph ph-facebook-logo"></i></a>
+                <a href="#"><i class="ph ph-pinterest-logo"></i></a>
+            </div>
+            <div class="copyright">
+                &copy; 2025 Lucke 13 Landscape. All Rights Reserved.
+            </div>
+        </div>
+    </footer>
+
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        // --- CUSTOM CURSOR ---
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+        
+        // Add a class to body when JS is ready to prevent FOUC
+        document.body.classList.add('cursor-ready');
+
+        window.addEventListener('mousemove', e => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        const interactiveElements = document.querySelectorAll('a, button, input, select, textarea, .project-card');
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseover', () => cursorOutline.classList.add('hover'));
+            el.addEventListener('mouseleave', () => cursorOutline.classList.remove('hover'));
+        });
+        
+        // --- STICKY HEADER HIDE/SHOW ON SCROLL ---
+        const header = document.querySelector('.header');
+        let lastScrollY = window.scrollY;
+
+        window.addEventListener('scroll', () => {
+            if (lastScrollY < window.scrollY && window.scrollY > 150) {
+                header.classList.add('hidden');
+            } else {
+                header.classList.remove('hidden');
+            }
+            lastScrollY = window.scrollY;
+        });
+
+        // --- MOBILE NAVIGATION ---
+        const hamburger = document.querySelector('.hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        const links = document.querySelectorAll('.nav-links li a');
+
+        hamburger.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+            hamburger.classList.toggle('active');
+        });
+
+        links.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+                hamburger.classList.remove('active');
+            });
+        });
+
+        // --- ANIMATED TAGLINE ---
+        const taglineEl = document.querySelector('.animated-tagline span');
+        const taglines = [
+            "Vision Becomes Reality.",
+            "Nature Meets Design.",
+            "Artistry Takes Root."
+        ];
+        let currentTaglineIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+
+        function type() {
+            const currentTagline = taglines[currentTaglineIndex];
+            if (isDeleting) {
+                taglineEl.textContent = currentTagline.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                taglineEl.textContent = currentTagline.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            if (!isDeleting && charIndex === currentTagline.length) {
+                setTimeout(() => isDeleting = true, 2000);
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                currentTaglineIndex = (currentTaglineIndex + 1) % taglines.length;
+            }
+
+            const typeSpeed = isDeleting ? 100 : 150;
+            setTimeout(type, typeSpeed);
+        }
+        type();
+
+        // --- SCROLL REVEAL ANIMATIONS ---
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    // Optional: unobserve after revealing
+                    // observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        revealElements.forEach(el => {
+            observer.observe(el);
+        });
+        
+        // --- ESTIMATE CALCULATOR ---
+        const estimateForm = document.getElementById('estimate-form');
+        const serviceType = document.getElementById('service-type');
+        const areaSqft = document.getElementById('area-sqft');
+        const resultBox = document.getElementById('calculator-result');
+        const estimateOutput = document.getElementById('estimate-output');
+
+        function calculateEstimate() {
+            const serviceCostPerSqft = parseFloat(serviceType.value);
+            const area = parseFloat(areaSqft.value);
+            
+            if (isNaN(serviceCostPerSqft) || isNaN(area) || area <= 0) {
+                 resultBox.style.display = 'none';
+                 return;
+            }
+            
+            const baseCost = serviceCostPerSqft * area;
+            const minCost = Math.round(baseCost * 0.9);
+            const maxCost = Math.round(baseCost * 1.25);
+            
+            // Format to currency
+            const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0,
+            });
+
+            estimateOutput.textContent = `${formatter.format(minCost)} - ${formatter.format(maxCost)}`;
+            resultBox.style.display = 'block';
+        }
+
+        estimateForm.addEventListener('input', calculateEstimate);
+
+    });
+    </script>
+
+</body>
+</html>
